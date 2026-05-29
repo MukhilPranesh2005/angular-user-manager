@@ -1,0 +1,108 @@
+{
+  "users": [
+    {
+      "id": "admin",
+      "password": "admin123",
+      "role": "Admin",
+      "name": "Eleanor Vance",
+      "email": "admin@enterprise.com",
+      "status": "Active"
+    },
+    {
+      "id": "user",
+      "password": "user123",
+      "role": "General User",
+      "name": "James Miller",
+      "email": "james.m@enterprise.com",
+      "status": "Active"
+    },
+    {
+      "id": "sarah",
+      "password": "sarah123",
+      "role": "General User",
+      "name": "Sarah Connor",
+      "email": "sarah.c@enterprise.com",
+      "status": "Active"
+    },
+    {
+      "id": "tony",
+      "password": "tony123",
+      "role": "Admin",
+      "name": "Tony Stark",
+      "email": "tony.s@enterprise.com",
+      "status": "Inactive"
+    }
+  ],
+  "records": [
+    {
+      "id": "REC-001",
+      "userId": "user",
+      "title": "Quarterly Financial Analysis",
+      "category": "Finance",
+      "date": "2026-05-15",
+      "amount": "$4,250.00",
+      "status": "Approved",
+      "confidential": false
+    },
+    {
+      "id": "REC-002",
+      "userId": "user",
+      "title": "Cloud Resource Optimization Plan",
+      "category": "Infrastructure",
+      "date": "2026-05-20",
+      "amount": "$1,120.00",
+      "status": "In Progress",
+      "confidential": false
+    },
+    {
+      "id": "REC-003",
+      "userId": "sarah",
+      "title": "Cybersecurity Remediation Log",
+      "category": "Security",
+      "date": "2026-05-18",
+      "amount": "$8,500.00",
+      "status": "Approved",
+      "confidential": false
+    },
+    {
+      "id": "REC-004",
+      "userId": "sarah",
+      "title": "Workforce Expansion Assessment",
+      "category": "Human Resources",
+      "date": "2026-05-25",
+      "amount": "$12,400.00",
+      "status": "Pending",
+      "confidential": false
+    },
+    {
+      "id": "REC-ADM-101",
+      "userId": "admin",
+      "title": "[RESTRICTED] Executive Compensation Audit",
+      "category": "Executive",
+      "date": "2026-05-28",
+      "amount": "$250,000.00",
+      "status": "Highly Confidential",
+      "confidential": true
+    },
+    {
+      "id": "REC-ADM-102",
+      "userId": "admin",
+      "title": "[RESTRICTED] Global Merger & Acquisition Strategy",
+      "category": "Strategy",
+      "date": "2026-05-29",
+      "amount": "$4,800,000.00",
+      "status": "Highly Confidential",
+      "confidential": true
+    },
+    {
+      "id": "REC-ADM-103",
+      "userId": "admin",
+      "title": "[RESTRICTED] System Vulnerability Exploitation Report",
+      "category": "Security Audit",
+      "date": "2026-05-27",
+      "amount": "$0.00",
+      "status": "Resolved",
+      "confidential": true
+    }
+  ]
+}

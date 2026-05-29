@@ -1,0 +1,119 @@
+<div class="login-page-wrapper">
+  <!-- Glowing Floating Spheres for Ambient Background Depth -->
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+  <div class="glow-orb orb-3"></div>
+
+  <div class="login-card-container">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="logo-area">
+          <div class="logo-hexagon">
+            <span>Ω</span>
+          </div>
+        </div>
+        <h1>Enterprise Portal</h1>
+        <p class="subtitle">Access your role-based control workspace</p>
+      </div>
+
+      <form (ngSubmit)="onSubmit()" #loginForm="ngForm" class="login-form">
+        <!-- Error Alert Panel -->
+        <div class="error-panel" *ngIf="errorMessage" [class.shake]="errorMessage">
+          <div class="error-icon">⚠</div>
+          <div class="error-text">{{ errorMessage }}</div>
+        </div>
+
+        <!-- Role Selector Panel (Modern Segmented Button) -->
+        <div class="form-group role-selector-group">
+          <label>Select Workspace Role</label>
+          <div class="segmented-control">
+            <input 
+              type="radio" 
+              id="role-general" 
+              name="role" 
+              value="General User" 
+              [(ngModel)]="model.role" 
+              [disabled]="loading"
+            >
+            <label for="role-general" class="segment-label">
+              <span class="label-icon">👤</span> General User
+            </label>
+
+            <input 
+              type="radio" 
+              id="role-admin" 
+              name="role" 
+              value="Admin" 
+              [(ngModel)]="model.role" 
+              [disabled]="loading"
+            >
+            <label for="role-admin" class="segment-label">
+              <span class="label-icon">🛡️</span> Administrator
+            </label>
+            <div class="selection-slider"></div>
+          </div>
+        </div>
+
+        <!-- User ID Input -->
+        <div class="form-group">
+          <label for="userId">User ID</label>
+          <div class="input-container">
+            <span class="input-icon">✉</span>
+            <input 
+              type="text" 
+              id="userId" 
+              name="userId" 
+              placeholder="e.g. james.m or admin" 
+              [(ngModel)]="model.userId" 
+              required 
+              #userIdField="ngModel"
+              [disabled]="loading"
+              [class.touched-invalid]="userIdField.invalid && userIdField.touched"
+            >
+          </div>
+          <div class="validation-message" *ngIf="userIdField.invalid && userIdField.touched">
+            User ID is required to authenticate
+          </div>
+        </div>
+
+        <!-- Password Input -->
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="input-container">
+            <span class="input-icon">🔑</span>
+            <input 
+              type="password" 
+              id="password" 
+              name="password" 
+              placeholder="••••••••" 
+              [(ngModel)]="model.password" 
+              required 
+              #passwordField="ngModel"
+              [disabled]="loading"
+              [class.touched-invalid]="passwordField.invalid && passwordField.touched"
+            >
+          </div>
+          <div class="validation-message" *ngIf="passwordField.invalid && passwordField.touched">
+            Password is required
+          </div>
+        </div>
+
+        <!-- Login Trigger Button -->
+        <button 
+          type="submit" 
+          class="login-button" 
+          [disabled]="loading || !loginForm.valid"
+          [class.loading]="loading"
+        >
+          <span class="button-content" *ngIf="!loading">
+            Sign In to Dashboard <span class="arrow">→</span>
+          </span>
+          <div class="button-spinner" *ngIf="loading">
+            <div class="spinner-circle"></div>
+            <span>Verifying Credentials...</span>
+          </div>
+        </button>
+      </form>
+    </div>
+  </div>
+</div>

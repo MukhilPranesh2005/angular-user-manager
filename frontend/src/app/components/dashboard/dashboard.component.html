@@ -1,0 +1,452 @@
+<!-- Sticky Dynamic Toast Notification -->
+<div class="toast-alert" [class.show]="toastMessage" [class]="toastType" *ngIf="toastMessage">
+  <span class="toast-icon">
+    <span *ngIf="toastType === 'success'">✔</span>
+    <span *ngIf="toastType === 'error'">❌</span>
+    <span *ngIf="toastType === 'info'">ℹ</span>
+  </span>
+  <span class="toast-text">{{ toastMessage }}</span>
+</div>
+
+<div class="dashboard-page-wrapper">
+  <!-- Decorative Background Glow -->
+  <div class="glow-orb main-orb-1"></div>
+  <div class="glow-orb main-orb-2"></div>
+
+  <!-- Premium Navigation Header -->
+  <header class="app-header">
+    <div class="header-logo">
+      <div class="logo-hexagon mini">
+        <span>Ω</span>
+      </div>
+      <div class="logo-text">
+        <h2>Helix Core</h2>
+        <span class="version-tag">SPA v1.0.0</span>
+      </div>
+    </div>
+
+    <!-- Active User Status Panel -->
+    <div class="user-identity-card">
+      <div class="avatar-frame">
+        <span class="avatar-placeholder">{{ currentUser?.name.charAt(0) }}</span>
+        <span class="status-indicator-dot online"></span>
+      </div>
+      <div class="user-meta-details">
+        <span class="user-fullname">{{ currentUser?.name }}</span>
+        <span class="role-badge" [class.admin]="currentUser?.role === 'Admin'" [class.general]="currentUser?.role !== 'Admin'">
+          {{ currentUser?.role }}
+        </span>
+      </div>
+      
+      <!-- Logout Trigger Button -->
+      <button class="logout-btn" (click)="onLogout()" title="Log out of session">
+        <span class="btn-icon">🚪</span>
+        <span class="btn-text">Sign Out</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Central Layout Container -->
+  <main class="dashboard-grid-container">
+    
+    <!-- Top Ribbon: Latency Controller System -->
+    <section class="latency-control-panel glass-card">
+      <div class="latency-header">
+        <span class="panel-icon">⚡</span>
+        <div class="panel-title-area">
+          <h3>Asynchronous API Latency Simulator</h3>
+          <p>Adjust the slider to simulate real-world web loading latencies (shows skeleton loading grids & neon circular progress bars).</p>
+        </div>
+      </div>
+      
+      <div class="latency-slider-wrapper">
+        <div class="slider-labels">
+          <span>0ms (Instantaneous)</span>
+          <span class="active-delay-badge">{{ delaySliderValue }}ms Latency</span>
+          <span>5000ms (Slow Network)</span>
+        </div>
+        <input 
+          type="range" 
+          min="0" 
+          max="5000" 
+          step="250" 
+          [value]="delaySliderValue" 
+          (input)="onDelayChange($event)"
+          [disabled]="recordsLoading || usersLoading || mutationLoading"
+          class="cyber-range-slider"
+        >
+      </div>
+
+      <!-- Live Sync Indicators -->
+      <div class="sync-actions-row">
+        <button class="refresh-action-btn" (click)="fetchData()" [disabled]="recordsLoading || usersLoading">
+          <span class="refresh-spinner" [class.spinning]="recordsLoading || usersLoading">🔄</span>
+          <span>Re-Query DB Context</span>
+        </button>
+        <span class="api-status-tag" *ngIf="recordsLoading || usersLoading">
+          <span class="neon-dot pulse"></span> Simulating {{ delaySliderValue }}ms Network Response Delay...
+        </span>
+      </div>
+    </section>
+
+    <!-- Main Workspace Split Section -->
+    <div class="workspace-main-row" [class.full-width]="currentUser?.role !== 'Admin'">
+      
+      <!-- Component 1: Role-Based Records Log -->
+      <section class="records-log-section glass-card">
+        <div class="card-header">
+          <div class="header-left">
+            <span class="badge-icon">📊</span>
+            <h4>Access-Controlled Activity Ledger</h4>
+          </div>
+          <span class="ledger-scope-badge" [class.scope-admin]="currentUser?.role === 'Admin'">
+            {{ currentUser?.role === 'Admin' ? 'SCOPE: All Department Databases' : 'SCOPE: Assigned Ledger Entries' }}
+          </span>
+        </div>
+
+        <div class="table-container">
+          <table class="glass-table">
+            <thead>
+              <tr>
+                <th width="12%">ID</th>
+                <th>Activity Ledger Detail</th>
+                <th>Category</th>
+                <th>Stamp Date</th>
+                <th>Ledger Amount</th>
+                <th width="15%">Sec Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Active Loaded Records -->
+              <tr *ngFor="let record of records" [class.restricted-row]="record.confidential">
+                <td class="font-mono">{{ record.id }}</td>
+                <td>
+                  <div class="activity-detail-cell">
+                    <span class="lock-indicator" *ngIf="record.confidential">🔒</span>
+                    <span class="activity-title">{{ record.title }}</span>
+                  </div>
+                </td>
+                <td><span class="category-tag">{{ record.category }}</span></td>
+                <td>{{ record.date }}</td>
+                <td class="amount-cell font-mono">{{ record.amount }}</td>
+                <td>
+                  <span class="status-pill" [class.approved]="record.status === 'Approved' || record.status === 'Resolved'" [class.pending]="record.status === 'Pending' || record.status === 'In Progress'" [class.confidential]="record.status === 'Highly Confidential'">
+                    {{ record.status }}
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Pulse Skeleton Loader Rows (Simulated Latency States) -->
+              <ng-container *ngIf="recordsLoading">
+                <tr *ngFor="let item of [1, 2, 3, 4]" class="skeleton-row">
+                  <td><div class="skeleton-bar text-short"></div></td>
+                  <td><div class="skeleton-bar"></div></td>
+                  <td><div class="skeleton-bar text-medium"></div></td>
+                  <td><div class="skeleton-bar text-short"></div></td>
+                  <td><div class="skeleton-bar text-short"></div></td>
+                  <td><div class="skeleton-bar pill"></div></td>
+                </tr>
+              </ng-container>
+
+              <!-- Empty State Block -->
+              <tr *ngIf="!recordsLoading && records.length === 0">
+                <td colspan="6" class="empty-state-cell">
+                  <div class="empty-state-card">
+                    <span class="empty-icon">📁</span>
+                    <p>No accessible records found for your active credentials.</p>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Component 2: User Catalog (Strictly Rendered for Admins) -->
+      <section class="user-management-section glass-card" *ngIf="currentUser?.role === 'Admin'">
+        <div class="card-header flex-header">
+          <div class="header-left">
+            <span class="badge-icon">🛡️</span>
+            <h4>User Database Management</h4>
+          </div>
+          <button class="add-user-btn" (click)="showAddModal = true" [disabled]="usersLoading || recordsLoading">
+            <span>+ Add New Account</span>
+          </button>
+        </div>
+
+        <div class="user-grid-container">
+          <!-- Active User Cards -->
+          <div class="user-profile-card" *ngFor="let user of users" [class.inactive]="user.status !== 'Active'">
+            <div class="user-card-header">
+              <div class="user-avatar-small">
+                <span>{{ user.name.charAt(0) }}</span>
+              </div>
+              <div class="user-header-text">
+                <h5>{{ user.name }}</h5>
+                <span class="user-tag-id">&#64;{{ user.id }}</span>
+              </div>
+              <span class="status-dot-indicator" [class.active]="user.status === 'Active'" [title]="user.status"></span>
+            </div>
+
+            <div class="user-card-body">
+              <div class="meta-row">
+                <span class="meta-label">Email:</span>
+                <span class="meta-value">{{ user.email }}</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">Access Level:</span>
+                <span class="meta-value role-badge-small" [class.admin]="user.role === 'Admin'">{{ user.role }}</span>
+              </div>
+            </div>
+
+            <div class="user-card-actions">
+              <button class="action-edit-btn" (click)="openEditModal(user)" [disabled]="mutationLoading">
+                Modify Profile
+              </button>
+              <button class="action-delete-btn" (click)="onDeleteUser(user.id)" [disabled]="mutationLoading || user.id === currentUser.id">
+                Purge
+              </button>
+            </div>
+          </div>
+
+          <!-- Pulsing User Skeleton Loading Screen -->
+          <ng-container *ngIf="usersLoading">
+            <div class="user-profile-card skeleton-card" *ngFor="let card of [1, 2]">
+              <div class="user-card-header">
+                <div class="skeleton-circle"></div>
+                <div class="user-header-text">
+                  <div class="skeleton-bar text-medium"></div>
+                  <div class="skeleton-bar text-short"></div>
+                </div>
+              </div>
+              <div class="user-card-body">
+                <div class="skeleton-bar"></div>
+                <div class="skeleton-bar text-medium" style="margin-top: 8px;"></div>
+              </div>
+              <div class="user-card-actions" style="border: none;">
+                <div class="skeleton-bar pill" style="height: 32px; width: 45%;"></div>
+                <div class="skeleton-bar pill" style="height: 32px; width: 45%;"></div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: ADD NEW USER (Admin only)           -->
+<!-- ========================================== -->
+<div class="modal-overlay" *ngIf="showAddModal" (click)="closeAddModal()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h4>Create System User Account</h4>
+      <button class="close-modal-btn" (click)="closeAddModal()">×</button>
+    </div>
+    
+    <form (ngSubmit)="onCreateUserSubmit()" #addForm="ngForm" class="modal-form">
+      <div class="modal-grid">
+        <!-- User ID -->
+        <div class="form-group">
+          <label for="new-id">User ID (Unique login)</label>
+          <input 
+            type="text" 
+            id="new-id" 
+            name="id" 
+            [(ngModel)]="newUser.id" 
+            required 
+            placeholder="e.g. sarah.c"
+            [disabled]="mutationLoading"
+            pattern="^[a-zA-Z0-9._]+$"
+            #newIdField="ngModel"
+          >
+          <div class="validation-message" *ngIf="newIdField.invalid && newIdField.touched">
+            Alphanumeric user ID is mandatory
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="form-group">
+          <label for="new-password">Secure Password</label>
+          <input 
+            type="password" 
+            id="new-password" 
+            name="password" 
+            [(ngModel)]="newUser.password" 
+            required 
+            placeholder="••••••••"
+            [disabled]="mutationLoading"
+            #newPassField="ngModel"
+          >
+          <div class="validation-message" *ngIf="newPassField.invalid && newPassField.touched">
+            Password is required
+          </div>
+        </div>
+
+        <!-- Full Name -->
+        <div class="form-group">
+          <label for="new-name">Full Name</label>
+          <input 
+            type="text" 
+            id="new-name" 
+            name="name" 
+            [(ngModel)]="newUser.name" 
+            required 
+            placeholder="Sarah Connor"
+            [disabled]="mutationLoading"
+            #newNameField="ngModel"
+          >
+        </div>
+
+        <!-- Email Address -->
+        <div class="form-group">
+          <label for="new-email">Email Address</label>
+          <input 
+            type="email" 
+            id="new-email" 
+            name="email" 
+            [(ngModel)]="newUser.email" 
+            required 
+            email
+            placeholder="sarah.c@enterprise.com"
+            [disabled]="mutationLoading"
+            #newEmailField="ngModel"
+          >
+          <div class="validation-message" *ngIf="newEmailField.invalid && newEmailField.touched">
+            Please input a valid email address
+          </div>
+        </div>
+
+        <!-- Role Select -->
+        <div class="form-group">
+          <label for="new-role">Authorization Level</label>
+          <select id="new-role" name="role" [(ngModel)]="newUser.role" [disabled]="mutationLoading">
+            <option value="General User">General User</option>
+            <option value="Admin">Admin (Full DBA Permissions)</option>
+          </select>
+        </div>
+
+        <!-- Account Status -->
+        <div class="form-group">
+          <label for="new-status">Account Status</label>
+          <select id="new-status" name="status" [(ngModel)]="newUser.status" [disabled]="mutationLoading">
+            <option value="Active">Active (Permitted Login)</option>
+            <option value="Inactive">Inactive (Suspended)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="cancel-modal-btn" (click)="closeAddModal()" [disabled]="mutationLoading">
+          Cancel
+        </button>
+        <button type="submit" class="confirm-modal-btn" [disabled]="!addForm.valid || mutationLoading">
+          <span *ngIf="!mutationLoading">Confirm Account Creation</span>
+          <span *ngIf="mutationLoading">Saving Registry...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========================================== -->
+<!-- MODAL: EDIT EXISTING USER (Admin only)     -->
+<!-- ========================================== -->
+<div class="modal-overlay" *ngIf="showEditModal" (click)="closeEditModal()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h4>Modify User Profile Context: &#64;{{ selectedUser.id }}</h4>
+      <button class="close-modal-btn" (click)="closeEditModal()">×</button>
+    </div>
+    
+    <form (ngSubmit)="onEditUserSubmit()" #editForm="ngForm" class="modal-form">
+      <div class="modal-grid">
+        <!-- Display-Only User ID -->
+        <div class="form-group">
+          <label>User ID</label>
+          <input type="text" [value]="selectedUser.id" disabled class="disabled-input">
+        </div>
+
+        <!-- Optional Password Reset -->
+        <div class="form-group">
+          <label for="edit-password">Reset Password (leave blank to retain)</label>
+          <input 
+            type="password" 
+            id="edit-password" 
+            name="password" 
+            [(ngModel)]="selectedUser.password" 
+            placeholder="•••••••• (unaltered)"
+            [disabled]="mutationLoading"
+          >
+        </div>
+
+        <!-- Full Name -->
+        <div class="form-group">
+          <label for="edit-name">Full Name</label>
+          <input 
+            type="text" 
+            id="edit-name" 
+            name="name" 
+            [(ngModel)]="selectedUser.name" 
+            required 
+            placeholder="Sarah Connor"
+            [disabled]="mutationLoading"
+            #editNameField="ngModel"
+          >
+        </div>
+
+        <!-- Email Address -->
+        <div class="form-group">
+          <label for="edit-email">Email Address</label>
+          <input 
+            type="email" 
+            id="edit-email" 
+            name="email" 
+            [(ngModel)]="selectedUser.email" 
+            required 
+            email
+            placeholder="sarah.c@enterprise.com"
+            [disabled]="mutationLoading"
+            #editEmailField="ngModel"
+          >
+          <div class="validation-message" *ngIf="editEmailField.invalid && editEmailField.touched">
+            Please input a valid email address
+          </div>
+        </div>
+
+        <!-- Role Select -->
+        <div class="form-group">
+          <label for="edit-role">Authorization Level</label>
+          <select id="edit-role" name="role" [(ngModel)]="selectedUser.role" [disabled]="mutationLoading">
+            <option value="General User">General User</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+
+        <!-- Account Status -->
+        <div class="form-group">
+          <label for="edit-status">Account Status</label>
+          <select id="edit-status" name="status" [(ngModel)]="selectedUser.status" [disabled]="mutationLoading || selectedUser.id === currentUser.id">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+          <span class="warning-text" *ngIf="selectedUser.id === currentUser.id">
+            Safety Lock: Active account status cannot be self-suspended.
+          </span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="cancel-modal-btn" (click)="closeEditModal()" [disabled]="mutationLoading">
+          Cancel
+        </button>
+        <button type="submit" class="confirm-modal-btn" [disabled]="!editForm.valid || mutationLoading">
+          <span *ngIf="!mutationLoading">Save Profile Changes</span>
+          <span *ngIf="mutationLoading">Updating Registry...</span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
